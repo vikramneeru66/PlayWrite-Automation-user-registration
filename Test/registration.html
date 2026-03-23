@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Registration Page</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  background: #fff;
+  width: 420px;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.row {
+  margin-bottom: 14px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+input.invalid {
+  border-color: red;
+}
+
+input[type="checkbox"] {
+  width: auto;
+}
+
+.error {
+  font-size: 12px;
+  color: red;
+}
+
+#strength {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #aaa;
+}
+
+.success {
+  margin-top: 15px;
+  background: #e6f4ea;
+  color: #2e7d32;
+  padding: 10px;
+  border-radius: 6px;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>User Registration</h2>
+
+<form id="regForm">
+
+  <div class="row">
+    <label>First Name *</label>
+    <input type="text" id="fname">
+    <span class="error"></span>
+  </div>
+
+  <div class="row">
+    <label>Last Name *</label>
+    <input type="text" id="lname">
+    <span class="error"></span>
+  </div>
+
+  <div class="row">
+    <label>Email *</label>
+    <input type="email" id="email">
+    <span class="error"></span>
+  </div>
+
+  <div class="row">
+    <label>Phone *</label>
+    <input type="text" id="phone">
+    <span class="error"></span>
+  </div>
+
+  <div class="row">
+    <label>Gender *</label>
+    <input type="checkbox" name="gender" value="Male"> Male
+    <input type="checkbox" name="gender" value="Female"> Female
+    <span class="error"></span>
+  </div>
+
+  <div class="row">
+    <label>Country</label>
+    <select id="country">
+      <option value="">Select</option>
+      <option value="India">India</option>
+      <option value="USA">USA</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <label>State</label>
+    <select id="state"></select>
+  </div>
+
+  <div class="row">
+    <label>City</label>
+    <select id="city"></select>
+  </div>
+
+  <div class="row">
+    <label>Password *</label>
+    <input type="password" id="password">
+    <div id="strength"></div>
+    <span class="error"></span>
+  </div>
+
+  <div class="row">
+    <label>Confirm Password *</label>
+    <input type="password" id="confirm">
+    <span class="error"></span>
+  </div>
+
+  <div class="row">
+    <input type="checkbox" id="terms"> Accept Terms *
+    <span class="error"></span>
+  </div>
+
+  <button id="submitBtn" disabled>Register</button>
+
+  <div id="successMsg" class="success"></div>
+
+</form>
+</div>
+
+<script>
+const countryStateCity = {
+  India: {
+    Telangana: ["Hyderabad", "Warangal"],
+    Karnataka: ["Bangalore", "Mysore"]
+  },
+  USA: {
+    California: ["LA", "SF"],
+    Texas: ["Dallas", "Austin"]
+  }
+};
+
+const submitBtn = document.getElementById("submitBtn");
+
+country.onchange = function () {
+  state.innerHTML = "<option value=''>Select</option>";
+  city.innerHTML = "";
+  Object.keys(countryStateCity[this.value] || {}).forEach(s => {
+    state.innerHTML += `<option>${s}</option>`;
+  });
+};
+
+state.onchange = function () {
+  city.innerHTML = "<option value=''>Select</option>";
+  (countryStateCity[country.value]?.[this.value] || []).forEach(c => {
+    city.innerHTML += `<option>${c}</option>`;
+  });
+};
+
+password.oninput = function () {
+  let strength = "Weak";
+  if (this.value.length > 8 && /[A-Z]/.test(this.value) && /\d/.test(this.value))
+    strength = "Strong";
+  else if (this.value.length >= 6)
+    strength = "Medium";
+
+  document.getElementById("strength").innerText = "Strength: " + strength;
+};
+
+regForm.addEventListener("input", validateForm);
+
+function validateForm() {
+  let valid = true;
+  document.querySelectorAll(".error").forEach(e => e.innerText = "");
+  document.querySelectorAll("input").forEach(i => i.classList.remove("invalid"));
+
+  valid &= check("fname");
+  valid &= check("lname");
+  valid &= check("email");
+  valid &= /^\d{10}$/.test(phone.value);
+  valid &= password.value.length >= 6;
+  valid &= confirm.value === password.value;
+  valid &= document.querySelectorAll("input[name='gender']:checked").length > 0;
+  valid &= terms.checked;
+
+  submitBtn.disabled = !valid;
+}
+
+function check(id) {
+  const el = document.getElementById(id);
+  if (!el.value.trim()) {
+    el.classList.add("invalid");
+    el.nextElementSibling.innerText = "Required";
+    return false;
+  }
+  return true;
+}
+
+regForm.onsubmit = function (e) {
+  e.preventDefault();
+  successMsg.innerText = "Registration Successful!";
+  this.reset();
+  submitBtn.disabled = true;
+};
+</script>
+
+</body>
+</html>
